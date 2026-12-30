@@ -1,0 +1,218 @@
+.ipp {
+  --ipp-tone: var(--primary);
+  --ipp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: grid;
+  grid-template-rows: 1fr;
+  container: ipp-rail / inline-size;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--muted-foreground);
+}
+.ipp-body {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The steps. The one in work is the widest, so its name always fits. */
+.ipp-steps {
+  display: flex;
+  gap: 4px;
+  transition: gap 500ms var(--ipp-ease);
+}
+.ipp-step {
+  flex: 1 1 0;
+  min-width: 0;
+  container: ipp-step / inline-size;
+  transition: flex-grow 500ms var(--ipp-ease);
+}
+.ipp-step[aria-current] {
+  flex-grow: 2.5;
+}
+@container ipp-rail (max-width: 480px) {
+  .ipp-step[aria-current] {
+    flex-grow: 8;
+  }
+}
+/* The delay keeps the rail still when the pointer only crosses it. */
+@media (hover: hover) {
+  .ipp-step:hover {
+    flex-grow: 2.5;
+    transition-delay: 150ms;
+  }
+}
+
+.ipp-bar {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--foreground) 14%, transparent);
+  transition: background-color 300ms;
+}
+.ipp-bar::before,
+.ipp-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.ipp-bar::before {
+  background: var(--ipp-tone);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition:
+    transform 600ms var(--ipp-ease),
+    background-color 300ms;
+}
+.ipp-step[data-done] .ipp-bar::before {
+  transform: none;
+}
+.ipp-step[aria-current] .ipp-bar {
+  background: color-mix(in oklab, var(--ipp-tone) 35%, transparent);
+}
+
+.ipp-caption {
+  display: flex;
+  gap: 6px;
+  margin-top: 5px;
+  white-space: nowrap;
+  transition: opacity 200ms;
+}
+.ipp-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ipp-status,
+.ipp-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.ipp-step[aria-current] .ipp-title {
+  font-weight: 500;
+  color: var(--foreground);
+}
+@container ipp-step (max-width: 80px) {
+  .ipp-time {
+    display: none;
+  }
+}
+@container ipp-step (max-width: 40px) {
+  .ipp-caption {
+    visibility: hidden;
+  }
+}
+
+/* What the thread is doing. */
+.ipp[data-phase="running"] .ipp-step[aria-current] .ipp-bar::after {
+  background: linear-gradient(90deg, transparent, var(--ipp-tone), transparent);
+  animation: ipp-sweep 1.8s ease-in-out infinite;
+}
+.ipp[data-phase="waiting"] .ipp-step[aria-current] {
+  --ipp-tone: var(--attention);
+}
+.ipp[data-phase="failed"] .ipp-step[aria-current] {
+  --ipp-tone: var(--destructive);
+}
+.ipp:is([data-phase="waiting"], [data-phase="failed"])
+  .ipp-step[aria-current]
+  .ipp-bar {
+  background: var(--ipp-tone);
+}
+/* Part text color, so that amber stays readable on white. */
+.ipp:is([data-phase="waiting"], [data-phase="failed"]) .ipp-status {
+  color: color-mix(in oklab, var(--ipp-tone) 65%, var(--foreground));
+}
+
+/* Done: the steps close up into one line, and then the bar puts itself away. */
+.ipp[data-phase="done"] {
+  --ipp-tone: var(--success);
+  animation: ipp-leave 300ms ease-in 6.7s forwards;
+}
+.ipp[data-phase="done"] .ipp-steps {
+  gap: 0;
+}
+.ipp[data-phase="done"] .ipp-step:not(:first-child) .ipp-bar {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.ipp[data-phase="done"] .ipp-step:not(:last-child) .ipp-bar {
+  margin-inline-end: -1px; /* no hairline between two steps */
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.ipp[data-phase="done"] .ipp-caption {
+  opacity: 0;
+}
+.ipp-total {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 8px;
+  color: var(--foreground);
+  animation: ipp-appear 300ms 200ms both;
+}
+
+.ipp-hide {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 4px;
+  background: var(--background);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.ipp-hide svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.ipp-hide:hover {
+  color: var(--foreground);
+}
+.ipp:hover .ipp-hide,
+.ipp-hide:focus-visible {
+  opacity: 1;
+}
+.ipp-hide:focus-visible {
+  outline: 1px solid var(--ring);
+  outline-offset: -1px;
+}
+@media (hover: none) {
+  .ipp:is([data-phase="paused"], [data-phase="failed"]) .ipp-hide {
+    opacity: 1;
+  }
+}
+
+@keyframes ipp-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes ipp-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ipp-leave {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ipp,
+  .ipp * {
+    transition-duration: 1ms !important;
+  }
+  .ipp[data-phase="running"] .ipp-step[aria-current] .ipp-bar::after {
+    animation: none;
+  }
+}
