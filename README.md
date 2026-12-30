@@ -66,8 +66,8 @@ bb plugin dev
 
 ## Credits
 
-Based on [Plan Progress](https://github.com/mrsu-smirnov/bb-plugin-plan-progress) by Yuri Smirnov, which follows
-[plan-progress](https://github.com/zycck/claude-mods) by zycck. Both are under the MIT license.
+Based on [Plan Progress](https://github.com/mrsu-smirnov/bb-plugin-plan-progress) by Yuri Smirnov, under the
+MIT license.
 
 ## License
 
